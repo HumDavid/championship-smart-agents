@@ -1,0 +1,127 @@
+====================================================================
+ARQUIVO: agentes/agente_reativo_baseado_modelo.py
+RESPONSABILIDADE: Implementar o Agente Reativo Baseado em Modelo
+                   (Reflexo com Estado), conforme item 2-B do
+                   enunciado.
+
+                   Características:
+                   - Mantém ESTADO INTERNO: um "mapa mental" do
+                     ambiente, construído progressivamente a partir
+                     do histórico de percepções.
+                   - A cada passo, ATUALIZA esse mapa com a percepção
+                     atual (célula em que está, se está suja, e quais
+                     direções adjacentes têm obstáculo/parede).
+                   - Usa o mapa para preferir se mover em direção a
+                     células AINDA NÃO VISITADAS ou conhecidamente
+                     sujas, evitando oscilações e revisitas
+                     desnecessárias.
+====================================================================
+
+CLASSE AgenteReativoBaseadoEmModelo ESTENDE AgenteBase:
+
+    ATRIBUTOS ADICIONAIS:
+        mapa_conhecido        // dicionário: posição → informação conhecida
+                               //   (LIMPA / SUJA / OBSTACULO / DESCONHECIDO)
+        celulas_visitadas     // conjunto de posições já visitadas
+        posicao_atual_conhecida // última posição em que o agente sabe estar
+        ultima_direcao_de_exploracao // usado para preferir manter uma
+                                       // direção de varredura, reduzindo
+                                       // oscilação
+
+    MÉTODO construtor():
+        CHAMAR construtor da classe base(nome = "Agente Reativo Baseado em Modelo",
+                                          tipo = REATIVO_BASEADO_EM_MODELO)
+        this.reiniciar()
+
+    MÉTODO reiniciar():
+        this.mapa_conhecido ← dicionário vazio  // desconhece a geografia a priori
+        this.celulas_visitadas ← conjunto vazio
+        this.posicao_atual_conhecida ← NULO
+        this.ultima_direcao_de_exploracao ← NULO
+        this.log_de_acoes ← lista vazia
+
+    // -----------------------------------------------------------
+    // PASSO 1: ATUALIZAR ESTADO ("Como o mundo evolui" +
+    //          "o que minhas ações fazem", combinado com a
+    //          percepção atual — função ATUALIZAR-ESTADO do livro)
+    // -----------------------------------------------------------
+    MÉTODO atualizar_estado_interno(percepcao):
+        this.posicao_atual_conhecida ← percepcao.posicao
+        this.celulas_visitadas.adicionar(percepcao.posicao)
+
+        SE percepcao.esta_sujo_aqui == VERDADEIRO ENTÃO:
+            this.mapa_conhecido[percepcao.posicao] ← SUJA
+        SENÃO:
+            this.mapa_conhecido[percepcao.posicao] ← LIMPA
+
+        // registra no mapa quais vizinhos são obstáculo/parede
+        registrar_vizinho(percepcao.posicao, ESQUERDA, percepcao.obstaculo_esquerda)
+        registrar_vizinho(percepcao.posicao, DIREITA,  percepcao.obstaculo_direita)
+        registrar_vizinho(percepcao.posicao, CIMA,     percepcao.obstaculo_cima)
+        registrar_vizinho(percepcao.posicao, BAIXO,    percepcao.obstaculo_baixo)
+
+    MÉTODO registrar_vizinho(posicao_base, direcao, eh_obstaculo):
+        posicao_vizinha ← calcular_posicao_na_direcao(posicao_base, direcao)
+        SE eh_obstaculo == VERDADEIRO ENTÃO:
+            this.mapa_conhecido[posicao_vizinha] ← OBSTACULO
+        SENÃO SE posicao_vizinha NÃO ESTÁ EM this.mapa_conhecido ENTÃO:
+            this.mapa_conhecido[posicao_vizinha] ← DESCONHECIDO
+            // marcado como candidato a exploração futura
+
+    // -----------------------------------------------------------
+    // PASSO 2: REGRAS CONDIÇÃO-AÇÃO, agora usando o ESTADO em vez
+    //          de apenas a percepção crua
+    // -----------------------------------------------------------
+    MÉTODO escolher_acao(percepcao) RETORNA Acao:
+
+        this.atualizar_estado_interno(percepcao)
+
+        SE percepcao.esta_sujo_aqui == VERDADEIRO ENTÃO:
+            acao_escolhida ← ASPIRAR
+            RETORNAR acao_escolhida
+        FIM SE
+
+        // Monta lista de direções livres (sem obstáculo/parede),
+        // já usando o conhecimento acumulado no mapa
+        direcoes_candidatas ← lista vazia
+        PARA CADA direcao EM [ESQUERDA, DIREITA, CIMA, BAIXO] FAÇA:
+            posicao_vizinha ← calcular_posicao_na_direcao(this.posicao_atual_conhecida, direcao)
+            SE this.mapa_conhecido[posicao_vizinha] ≠ OBSTACULO ENTÃO:
+                jah_visitada ← (posicao_vizinha ESTÁ EM this.celulas_visitadas)
+                direcoes_candidatas.adicionar( (direcao, jah_visitada) )
+            FIM SE
+        FIM PARA
+
+        SE direcoes_candidatas É vazia ENTÃO:
+            acao_escolhida ← NAO_FAZER_NADA
+            RETORNAR acao_escolhida
+        FIM SE
+
+        // PRIORIDADE 1: preferir direções que levem a células AINDA
+        // NÃO VISITADAS — isso é o que diferencia o RBM do RS,
+        // reduzindo movimentos desperdiçados
+        direcoes_nao_visitadas ← FILTRAR direcoes_candidatas ONDE jah_visitada == FALSO
+
+        SE direcoes_nao_visitadas NÃO É vazia ENTÃO:
+            // opcionalmente, priorizar manter a MESMA direção da
+            // última exploração, para varrer o ambiente de forma
+            // mais linear e eficiente
+            SE this.ultima_direcao_de_exploracao ESTÁ EM direcoes_nao_visitadas ENTÃO:
+                direcao_escolhida ← this.ultima_direcao_de_exploracao
+            SENÃO:
+                direcao_escolhida ← escolher_aleatoriamente(direcoes_nao_visitadas)
+            FIM SE
+        SENÃO:
+            // PRIORIDADE 2: todas as direções livres já foram visitadas
+            // (ambiente já bastante explorado) — escolhe aleatoriamente
+            // entre as candidatas para continuar cobrindo o ambiente
+            // (ex.: verificar se alguma célula sujou novamente)
+            direcao_escolhida ← escolher_aleatoriamente(direcoes_candidatas)
+        FIM SE
+
+        this.ultima_direcao_de_exploracao ← direcao_escolhida
+        acao_escolhida ← converter_direcao_em_acao_de_movimento(direcao_escolhida)
+
+        RETORNAR acao_escolhida
+
+FIM CLASSE

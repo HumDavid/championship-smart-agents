@@ -1,0 +1,155 @@
+====================================================================
+ARQUIVO: interface/tela_simulacao.py
+RESPONSABILIDADE: Tela genérica de simulação, reutilizável para os
+                   3 modos:
+                     - DOIS_MODELOS  → mostra RS e RBM lado a lado
+                     - APENAS_RS     → mostra somente o Agente Reativo Simples
+                     - APENAS_RBM    → mostra somente o Agente Reativo Baseado em Modelo
+
+                   Layout (conforme especificação da UI):
+                     - Parte esquerda da tela: para cada modelo ativo,
+                       um bloco vertical contendo:
+                           [ Título do modelo + Pontuação atual ]
+                           [ Painel de log (azul para RS / vermelho para RBM) ]
+                           [ Botões: play/pause, seletor de velocidade ]
+                     - Parte direita da tela: o(s) tabuleiro(s) visual(is)
+                       correspondente(s), um por modelo ativo.
+====================================================================
+
+CLASSE TelaSimulacao:
+
+    ATRIBUTOS:
+        gerenciador
+        modo                      // DOIS_MODELOS | APENAS_RS | APENAS_RBM
+        controlador               // instância de ControladorSimulacao
+        blocos_de_interface       // lista de "BlocoModelo" (ver abaixo),
+                                   //   um para cada agente ativo neste modo
+        botao_voltar_ao_menu
+
+    // Estrutura auxiliar (não é um arquivo separado, apenas uma
+    // organização lógica dentro desta tela) que agrupa os
+    // componentes visuais referentes a UM modelo:
+    ESTRUTURA BlocoModelo:
+        indice_agente             // 0 ou 1, referência dentro do controlador
+        tipo_agente               // REATIVO_SIMPLES ou REATIVO_BASEADO_EM_MODELO
+        cor_tema                  // COR_MODELO_RS ou COR_MODELO_RBM
+        painel_pontuacao          // instância de PainelPontuacao
+        painel_log                // instância de PainelLog
+        tabuleiro_visual          // instância de TabuleiroVisual
+        botao_play_pause          // instância de Botao
+        seletor_velocidade        // instância de SeletorVelocidade
+
+    MÉTODO construtor(gerenciador, modo):
+        this.gerenciador ← gerenciador
+        this.modo ← modo
+        this.controlador ← NULO           // criado em ao_entrar(), pois depende do modo
+        this.blocos_de_interface ← lista vazia
+        this.botao_voltar_ao_menu ← NOVO Botao(texto = "Voltar",
+                                                posicao = canto superior esquerdo,
+                                                ao_clicar = FUNÇÃO() { this.voltar_ao_menu() })
+
+    // -----------------------------------------------------------
+    // Chamado toda vez que o GerenciadorTelas troca para esta tela.
+    // Monta os ambientes/agentes conforme o modo e gera a
+    // configuração inicial (compartilhada, se DOIS_MODELOS).
+    // -----------------------------------------------------------
+    MÉTODO ao_entrar():
+
+        lista_ambiente_agente ← lista vazia
+
+        SE this.modo == DOIS_MODELOS OU this.modo == APENAS_RS ENTÃO:
+            ambiente_rs ← NOVO Ambiente(config.LINHAS_TABULEIRO, config.COLUNAS_TABULEIRO,
+                                         config.MEDIDA_DESEMPENHO_PADRAO, config.TEMPO_VIDA_MAXIMO)
+            agente_rs ← NOVO AgenteReativoSimples()
+            lista_ambiente_agente.adicionar( (ambiente_rs, agente_rs) )
+        FIM SE
+
+        SE this.modo == DOIS_MODELOS OU this.modo == APENAS_RBM ENTÃO:
+            ambiente_rbm ← NOVO Ambiente(config.LINHAS_TABULEIRO, config.COLUNAS_TABULEIRO,
+                                          config.MEDIDA_DESEMPENHO_PADRAO, config.TEMPO_VIDA_MAXIMO)
+            agente_rbm ← NOVO AgenteReativoBaseadoEmModelo()
+            lista_ambiente_agente.adicionar( (ambiente_rbm, agente_rbm) )
+        FIM SE
+
+        this.controlador ← NOVO ControladorSimulacao(lista_ambiente_agente, config.VELOCIDADE_PADRAO)
+        this.controlador.iniciar_nova_configuracao()
+
+        this.blocos_de_interface ← montar_blocos_de_interface(lista_ambiente_agente)
+
+    MÉTODO montar_blocos_de_interface(lista_ambiente_agente) RETORNA lista de BlocoModelo:
+        blocos ← lista vazia
+        quantidade ← tamanho(lista_ambiente_agente)
+
+        PARA indice DE 0 ATÉ quantidade - 1 FAÇA:
+            (ambiente, agente) ← lista_ambiente_agente[indice]
+            cor ← SE agente.tipo == REATIVO_SIMPLES ENTÃO COR_MODELO_RS SENÃO COR_MODELO_RBM
+
+            // calcula posições de layout dependendo de quantos blocos existem
+            // (1 bloco ocupa a tela inteira; 2 blocos dividem a área
+            //  esquerda/tabuleiros em duas colunas)
+            area_esquerda ← calcular_area_bloco_esquerdo(indice, quantidade)
+            area_tabuleiro ← calcular_area_tabuleiro(indice, quantidade)
+
+            bloco.indice_agente ← indice
+            bloco.tipo_agente ← agente.tipo
+            bloco.cor_tema ← cor
+            bloco.painel_pontuacao ← NOVO PainelPontuacao(titulo = agente.nome,
+                                                            cor = cor,
+                                                            area = topo de area_esquerda)
+            bloco.painel_log ← NOVO PainelLog(cor = cor,
+                                               area = meio de area_esquerda)
+            bloco.tabuleiro_visual ← NOVO TabuleiroVisual(area = area_tabuleiro,
+                                                            cor_destaque = cor)
+            bloco.botao_play_pause ← NOVO Botao(texto = "Play/Pause",
+                                                 posicao = base de area_esquerda,
+                                                 ao_clicar = FUNÇÃO() {
+                                                     this.controlador.alternar_play_pause()
+                                                 })
+            bloco.seletor_velocidade ← NOVO SeletorVelocidade(
+                                                 posicao = ao lado do botao_play_pause,
+                                                 ao_mudar = FUNÇÃO(nova_velocidade) {
+                                                     this.controlador.definir_velocidade(nova_velocidade)
+                                                 })
+
+            blocos.adicionar(bloco)
+        FIM PARA
+
+        RETORNAR blocos
+
+    MÉTODO tratar_evento(evento):
+        this.botao_voltar_ao_menu.tratar_evento(evento)
+        PARA CADA bloco EM this.blocos_de_interface FAÇA:
+            bloco.botao_play_pause.tratar_evento(evento)
+            bloco.seletor_velocidade.tratar_evento(evento)
+            bloco.painel_log.tratar_evento(evento)   // permite rolar o log com o mouse
+        FIM PARA
+
+    MÉTODO atualizar(delta_tempo):
+        this.controlador.atualizar(delta_tempo)
+
+        // sincroniza os dados calculados no controlador com os
+        // componentes visuais, para que o desenho use dados atuais
+        PARA CADA bloco EM this.blocos_de_interface FAÇA:
+            estado_visual ← this.controlador.obter_estado_visual(bloco.indice_agente)
+            pontuacao ← this.controlador.obter_pontuacao_atual(bloco.indice_agente)
+            log ← this.controlador.obter_log(bloco.indice_agente)
+
+            bloco.tabuleiro_visual.atualizar_estado(estado_visual)
+            bloco.painel_pontuacao.atualizar_pontuacao(pontuacao)
+            bloco.painel_log.atualizar_linhas(log)
+        FIM PARA
+
+    MÉTODO desenhar(janela):
+        this.botao_voltar_ao_menu.desenhar(janela)
+        PARA CADA bloco EM this.blocos_de_interface FAÇA:
+            bloco.painel_pontuacao.desenhar(janela)
+            bloco.painel_log.desenhar(janela)
+            bloco.tabuleiro_visual.desenhar(janela)
+            bloco.botao_play_pause.desenhar(janela)
+            bloco.seletor_velocidade.desenhar(janela)
+        FIM PARA
+
+    MÉTODO voltar_ao_menu():
+        this.gerenciador.trocar_para(MENU)
+
+FIM CLASSE

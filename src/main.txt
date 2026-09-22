@@ -1,0 +1,59 @@
+====================================================================
+ARQUIVO: main.py
+RESPONSABILIDADE: Ponto de entrada da aplicação.
+====================================================================
+
+INÍCIO
+
+    IMPORTAR biblioteca pygame
+    IMPORTAR config
+    IMPORTAR GerenciadorTelas de interface/gerenciador_telas
+
+    FUNÇÃO principal():
+        // 1. Inicialização do Pygame
+        pygame.iniciar()
+        janela ← pygame.criar_janela(largura = config.LARGURA_JANELA,
+                                      altura = config.ALTURA_JANELA,
+                                      titulo = "Avaliação Experimental de Agentes Inteligentes")
+        relogio ← pygame.criar_relogio()  // controla os FPS do laço principal
+
+        // 2. Criação do gerenciador de telas (máquina de estados da UI)
+        gerenciador ← NOVO GerenciadorTelas(janela)
+
+        executando ← VERDADEIRO
+
+        // 3. Laço principal (game loop)
+        ENQUANTO executando FAÇA:
+
+            // 3.1 Captura de eventos do sistema (mouse, teclado, fechar janela)
+            PARA CADA evento EM pygame.obter_eventos() FAÇA:
+                SE evento É do tipo "fechar janela" ENTÃO:
+                    executando ← FALSO
+                SENÃO:
+                    gerenciador.tratar_evento(evento)
+                FIM SE
+            FIM PARA
+
+            // 3.2 Atualização da lógica (avança a simulação se estiver em "play")
+            delta_tempo ← relogio.tempo_desde_ultimo_frame()
+            gerenciador.atualizar(delta_tempo)
+
+            // 3.3 Renderização
+            janela.limpar(cor_fundo = utils.cores.FUNDO)
+            gerenciador.desenhar(janela)
+            pygame.atualizar_tela()
+
+            // 3.4 Limita a taxa de quadros por segundo
+            relogio.limitar_fps(config.FPS_ALVO)
+
+        FIM ENQUANTO
+
+        pygame.encerrar()
+
+    FIM FUNÇÃO
+
+    SE este arquivo for executado diretamente ENTÃO:
+        CHAMAR principal()
+    FIM SE
+
+FIM

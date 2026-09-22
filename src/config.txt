@@ -1,0 +1,38 @@
+====================================================================
+ARQUIVO: config.py
+RESPONSABILIDADE: Centralizar todos os parâmetros configuráveis do
+                   projeto, para que nenhum "número mágico" fique
+                   espalhado pelo código.
+====================================================================
+
+// ---- Janela e renderização ----
+CONSTANTE LARGURA_JANELA ← 1280
+CONSTANTE ALTURA_JANELA ← 720
+CONSTANTE FPS_ALVO ← 60
+
+// ---- Ambiente / tabuleiro ----
+CONSTANTE LINHAS_TABULEIRO ← valor fixo definido pelo projetista (ex.: 6)
+CONSTANTE COLUNAS_TABULEIRO ← valor fixo definido pelo projetista (ex.: 6)
+CONSTANTE PROBABILIDADE_SUJEIRA_INICIAL ← 0.30   // 30% das células nascem sujas
+CONSTANTE PROBABILIDADE_OBSTACULO_INICIAL ← 0.15 // 15% das células nascem com obstáculo
+
+// ---- Medidas de desempenho (Seção 3.2 do enunciado) ----
+ENUM MedidaDesempenho:
+    MEDIDA_1_SEM_PENALIDADE   // +1 por quadrado limpo a cada período
+    MEDIDA_2_COM_PENALIDADE   // +1 por quadrado limpo, -1 por movimento
+
+CONSTANTE MEDIDA_DESEMPENHO_PADRAO ← MEDIDA_1_SEM_PENALIDADE
+
+// ---- Duração da simulação ----
+CONSTANTE TEMPO_VIDA_MAXIMO ← número máximo de passos de tempo por execução
+                                (ex.: 200), evitando execução infinita
+
+// ---- Velocidades de simulação disponíveis (passos por segundo) ----
+LISTA VELOCIDADES_DISPONIVEIS ← [ "Lento" → 1 passo/s,
+                                   "Normal" → 4 passos/s,
+                                   "Rápido" → 10 passos/s ]
+CONSTANTE VELOCIDADE_PADRAO ← "Normal"
+
+// ---- Experimentação (múltiplas configurações, item 3.3) ----
+CONSTANTE NUMERO_DE_CONFIGURACOES_PARA_MEDIA ← quantidade de execuções
+    distintas usadas para calcular a pontuação média global (ex.: 50)

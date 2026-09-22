@@ -1,0 +1,62 @@
+====================================================================
+ARQUIVO: agentes/agente_reativo_simples.py
+RESPONSABILIDADE: Implementar o Agente Reativo Simples (Reflexo
+                   Simples), conforme item 2-A do enunciado.
+
+                   Características:
+                   - NÃO possui memória / estado interno sobre o
+                     mundo (não sabe onde já esteve).
+                   - Decide a ação usando APENAS a percepção do
+                     instante atual.
+                   - Usa regras condição-ação simples.
+                   - Como o ambiente é parcialmente observável e a
+                     geografia é desconhecida, inclui uma ação
+                     aleatória de movimento para reduzir o risco de
+                     ficar preso em loops infinitos.
+====================================================================
+
+CLASSE AgenteReativoSimples ESTENDE AgenteBase:
+
+    MÉTODO construtor():
+        CHAMAR construtor da classe base(nome = "Agente Reativo Simples",
+                                          tipo = REATIVO_SIMPLES)
+
+    MÉTODO reiniciar():
+        // este agente não possui estado interno a resetar,
+        // apenas limpamos o log de ações
+        this.log_de_acoes ← lista vazia
+
+    // -----------------------------------------------------------
+    // REGRA CONDIÇÃO-AÇÃO:
+    //   se [percepção indica sujeira] então [Aspirar]
+    //   senão [mover em uma direção livre, escolhida aleatoriamente
+    //          entre as direções sem obstáculo/parede]
+    // -----------------------------------------------------------
+    MÉTODO escolher_acao(percepcao) RETORNA Acao:
+
+        SE percepcao.esta_sujo_aqui == VERDADEIRO ENTÃO:
+            acao_escolhida ← ASPIRAR
+
+        SENÃO:
+            // monta a lista de direções de movimento atualmente livres,
+            // usando apenas a percepção local do instante atual
+            direcoes_livres ← lista vazia
+            SE percepcao.obstaculo_esquerda == FALSO ENTÃO direcoes_livres.adicionar(MOVER_ESQUERDA)
+            SE percepcao.obstaculo_direita  == FALSO ENTÃO direcoes_livres.adicionar(MOVER_DIREITA)
+            SE percepcao.obstaculo_cima     == FALSO ENTÃO direcoes_livres.adicionar(MOVER_CIMA)
+            SE percepcao.obstaculo_baixo    == FALSO ENTÃO direcoes_livres.adicionar(MOVER_BAIXO)
+
+            SE direcoes_livres NÃO É vazia ENTÃO:
+                // escolha aleatória entre as direções livres: evita
+                // padrões cíclicos determinísticos (ex.: esquerda-direita
+                // -esquerda-direita) em ambientes parcialmente observáveis
+                acao_escolhida ← escolher_aleatoriamente(direcoes_livres)
+            SENÃO:
+                // cercado por obstáculos/paredes em todos os lados
+                acao_escolhida ← NAO_FAZER_NADA
+            FIM SE
+        FIM SE
+
+        RETORNAR acao_escolhida
+
+FIM CLASSE

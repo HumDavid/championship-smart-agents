@@ -1,0 +1,71 @@
+====================================================================
+ARQUIVO: interface/componentes/painel_log.py
+RESPONSABILIDADE: Painel textual rolável que exibe TODAS as ações
+                   executadas por um agente, na cor de tema do modelo
+                   (azul para RS, vermelho para RBM), sublinhando os
+                   pontos ganhos em cada linha, conforme especificação
+                   da UI.
+====================================================================
+
+CLASSE PainelLog:
+
+    ATRIBUTOS:
+        cor_tema              // COR_MODELO_RS ou COR_MODELO_RBM
+        area_retangular
+        linhas_completas       // lista de strings (todas as linhas já geradas)
+        deslocamento_rolagem   // quantas linhas estão "escondidas" acima
+                                //   (para suportar rolagem quando o log crescer)
+        linhas_visiveis_por_vez // quantas linhas cabem na área do painel
+
+    MÉTODO construtor(cor, area):
+        this.cor_tema ← cor
+        this.area_retangular ← area
+        this.linhas_completas ← lista vazia
+        this.deslocamento_rolagem ← 0
+        this.linhas_visiveis_por_vez ← calcular_com_base_na_altura_da_area_e_tamanho_da_fonte()
+
+    // Chamado pela TelaSimulacao a cada frame, com a lista de log
+    // atualizada vinda do agente (via ControladorSimulacao)
+    MÉTODO atualizar_linhas(novas_linhas):
+        SE tamanho(novas_linhas) > tamanho(this.linhas_completas) ENTÃO:
+            this.linhas_completas ← novas_linhas
+            // rolagem automática para mostrar sempre a linha mais recente,
+            // a menos que o usuário esteja rolando manualmente para cima
+            SE usuario_nao_esta_rolando_manualmente ENTÃO:
+                this.deslocamento_rolagem ← MAX(0, tamanho(this.linhas_completas) - this.linhas_visiveis_por_vez)
+            FIM SE
+        FIM SE
+
+    MÉTODO tratar_evento(evento):
+        SE evento É "roda do mouse" E mouse está sobre this.area_retangular ENTÃO:
+            this.deslocamento_rolagem ← LIMITAR(this.deslocamento_rolagem - evento.quantidade_rolagem,
+                                                  0,
+                                                  MAX(0, tamanho(this.linhas_completas) - this.linhas_visiveis_por_vez))
+        FIM SE
+
+    MÉTODO desenhar(janela):
+        desenhar_retangulo(janela, this.area_retangular, cor_fundo = branco, borda = this.cor_tema)
+
+        indice_inicial ← this.deslocamento_rolagem
+        indice_final ← MIN(tamanho(this.linhas_completas), indice_inicial + this.linhas_visiveis_por_vez)
+
+        posicao_y ← topo de this.area_retangular
+
+        PARA indice DE indice_inicial ATÉ indice_final - 1 FAÇA:
+            linha ← this.linhas_completas[indice]
+
+            // desenha o texto da linha na cor do tema do modelo
+            desenhar_texto(janela, linha.texto_principal, posicao = (esquerda, posicao_y), cor = this.cor_tema)
+
+            SE linha.tem_pontos_ganhos ENTÃO:
+                // desenha a parte referente aos pontos e a sublinha,
+                // conforme especificação ("pontos ganhos (sublinhados)")
+                posicao_x_pontos ← calcular_posicao_apos_texto_principal(linha)
+                desenhar_texto(janela, linha.texto_pontos, posicao = (posicao_x_pontos, posicao_y), cor = this.cor_tema)
+                desenhar_linha_sublinhado(janela, posicao_x_pontos, posicao_y, largura_do_texto_pontos, cor = this.cor_tema)
+            FIM SE
+
+            posicao_y ← posicao_y + altura_de_uma_linha
+        FIM PARA
+
+FIM CLASSE

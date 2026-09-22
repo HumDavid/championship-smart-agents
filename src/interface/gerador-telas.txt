@@ -1,0 +1,38 @@
+====================================================================
+ARQUIVO: interface/gerenciador_telas.py
+RESPONSABILIDADE: Máquina de estados da interface: decide qual tela
+                   está ativa (Menu ou Simulação) e repassa eventos,
+                   atualização e desenho para a tela correta.
+====================================================================
+
+CLASSE GerenciadorTelas:
+
+    ATRIBUTOS:
+        janela
+        tela_atual_id     // valor de TelaID
+        telas             // dicionário: TelaID → instância de Tela
+
+    MÉTODO construtor(janela):
+        this.janela ← janela
+        this.telas ← dicionário vazio
+        this.telas[MENU] ← NOVA TelaMenu(this)  // recebe referência para poder trocar de tela
+        this.telas[SIMULACAO_DOIS_MODELOS] ← NOVA TelaSimulacao(this, modo = DOIS_MODELOS)
+        this.telas[SIMULACAO_APENAS_RS]    ← NOVA TelaSimulacao(this, modo = APENAS_RS)
+        this.telas[SIMULACAO_APENAS_RBM]   ← NOVA TelaSimulacao(this, modo = APENAS_RBM)
+        this.tela_atual_id ← MENU
+
+    MÉTODO trocar_para(novo_tela_id):
+        this.telas[novo_tela_id].ao_entrar()   // hook para preparar a tela
+                                                //   (ex.: gerar nova configuração)
+        this.tela_atual_id ← novo_tela_id
+
+    MÉTODO tratar_evento(evento):
+        this.telas[this.tela_atual_id].tratar_evento(evento)
+
+    MÉTODO atualizar(delta_tempo):
+        this.telas[this.tela_atual_id].atualizar(delta_tempo)
+
+    MÉTODO desenhar(janela):
+        this.telas[this.tela_atual_id].desenhar(janela)
+
+FIM CLASSE

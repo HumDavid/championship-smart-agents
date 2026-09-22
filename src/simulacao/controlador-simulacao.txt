@@ -1,0 +1,89 @@
+====================================================================
+ARQUIVO: simulacao/controlador_simulacao.py
+RESPONSABILIDADE: Orquestrar a execução da simulação (um ou dois
+                   agentes), controlando play/pause, velocidade, e
+                   fornecendo à interface todos os dados necessários
+                   para desenhar tabuleiro, log e pontuação.
+====================================================================
+
+CLASSE ControladorSimulacao:
+
+    ATRIBUTOS:
+        agentes_ativos          // lista com 1 ou 2 itens: cada item é
+                                 //   um par (Ambiente, AgenteBase)
+        esta_pausado            // booleano
+        velocidade_atual        // passos por segundo
+        tempo_acumulado         // acumulador de delta_tempo, usado
+                                 //   para saber quando executar o
+                                 //   próximo passo
+        metricas                // instância de Metricas (ver metricas.py)
+
+    MÉTODO construtor(lista_de_pares_ambiente_agente, velocidade_inicial):
+        this.agentes_ativos ← lista_de_pares_ambiente_agente
+        this.esta_pausado ← VERDADEIRO   // simulação começa pausada
+        this.velocidade_atual ← velocidade_inicial
+        this.tempo_acumulado ← 0
+        this.metricas ← NOVA Metricas()
+
+    MÉTODO iniciar_nova_configuracao():
+        configuracao ← GeradorAmbiente.gerar_configuracao(
+                            config.LINHAS_TABULEIRO,
+                            config.COLUNAS_TABULEIRO,
+                            config.PROBABILIDADE_SUJEIRA_INICIAL,
+                            config.PROBABILIDADE_OBSTACULO_INICIAL)
+
+        PARA CADA (ambiente, agente) EM this.agentes_ativos FAÇA:
+            // MESMA configuração aplicada a todos os agentes ativos,
+            // garantindo comparação justa entre RS e RBM
+            ambiente.definir_configuracao_inicial(configuracao.mapa_sujeira,
+                                                    configuracao.mapa_obstaculos,
+                                                    configuracao.posicao_inicial_agente)
+            agente.reiniciar()
+        FIM PARA
+
+        this.esta_pausado ← VERDADEIRO
+        this.tempo_acumulado ← 0
+
+    MÉTODO alternar_play_pause():
+        this.esta_pausado ← NÃO this.esta_pausado
+
+    MÉTODO definir_velocidade(nova_velocidade):
+        this.velocidade_atual ← nova_velocidade
+
+    // Chamado a cada frame pelo laço principal (main.py, via TelaSimulacao)
+    MÉTODO atualizar(delta_tempo):
+        SE this.esta_pausado == VERDADEIRO ENTÃO:
+            RETORNAR   // nada a fazer
+        FIM SE
+
+        this.tempo_acumulado ← this.tempo_acumulado + delta_tempo
+        intervalo_entre_passos ← 1 / this.velocidade_atual  // em segundos
+
+        ENQUANTO this.tempo_acumulado >= intervalo_entre_passos FAÇA:
+            executar_um_passo_para_todos_os_agentes()
+            this.tempo_acumulado ← this.tempo_acumulado - intervalo_entre_passos
+        FIM ENQUANTO
+
+    MÉTODO executar_um_passo_para_todos_os_agentes():
+        PARA CADA (ambiente, agente) EM this.agentes_ativos FAÇA:
+            SE ambiente.passo_atual >= ambiente.tempo_vida_maximo ENTÃO:
+                CONTINUAR  // este agente já terminou sua execução
+            FIM SE
+
+            percepcao ← ambiente.gerar_percepcao()
+            acao ← agente.escolher_acao(percepcao)
+            resultado ← ambiente.executar_acao(acao)
+
+            agente.registrar_log(ambiente.passo_atual, acao, resultado.pontos_ganhos_no_passo)
+
+            SE resultado.simulacao_terminou == VERDADEIRO ENTÃO:
+                this.metricas.registrar_pontuacao_final(agente.tipo, resultado.pontuacao_total_atual)
+            FIM SE
+        FIM PARA
+
+    // Métodos de consulta usados pela interface para desenhar a tela
+    MÉTODO obter_estado_visual(indice_agente) RETORNA snapshot do ambiente
+    MÉTODO obter_pontuacao_atual(indice_agente) RETORNA número
+    MÉTODO obter_log(indice_agente) RETORNA lista de strings
+
+FIM CLASSE

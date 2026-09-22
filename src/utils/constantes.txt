@@ -1,0 +1,36 @@
+====================================================================
+ARQUIVO: utils/constantes.py
+RESPONSABILIDADE: Constantes gerais não relacionadas a cor.
+====================================================================
+
+// Ações possíveis de um agente no mundo do aspirador de pó
+ENUM Acao:
+    ASPIRAR
+    MOVER_ESQUERDA
+    MOVER_DIREITA
+    MOVER_CIMA
+    MOVER_BAIXO
+    NAO_FAZER_NADA
+
+// Tipos de conteúdo de uma célula
+ENUM TipoCelula:
+    LIMPA
+    SUJA
+    OBSTACULO
+
+// Identificadores de tipo de agente (usados para rotular logs, telas etc.)
+ENUM TipoAgente:
+    REATIVO_SIMPLES
+    REATIVO_BASEADO_EM_MODELO
+
+// Identificadores de tela, usados pelo GerenciadorTelas
+ENUM TelaID:
+    MENU
+    SIMULACAO_DOIS_MODELOS
+    SIMULACAO_APENAS_RS
+    SIMULACAO_APENAS_RBM
+
+// Tamanhos de fonte padronizados
+CONSTANTE FONTE_TITULO ← tamanho grande (ex.: 28)
+CONSTANTE FONTE_TEXTO ← tamanho médio (ex.: 18)
+CONSTANTE FONTE_LOG ← tamanho pequeno (ex.: 14)

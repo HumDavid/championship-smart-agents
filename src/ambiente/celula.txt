@@ -1,0 +1,30 @@
+====================================================================
+ARQUIVO: ambiente/celula.py
+RESPONSABILIDADE: Representar o estado de uma única célula do
+                   tabuleiro (modelo de dados simples).
+====================================================================
+
+CLASSE Celula:
+
+    ATRIBUTOS:
+        tipo               // valor de TipoCelula: LIMPA, SUJA ou OBSTACULO
+        foi_visitada_por_RS   // booleano, usado apenas para fins visuais/log
+        foi_visitada_por_RBM  // booleano, usado apenas para fins visuais/log
+
+    MÉTODO construtor(tipo_inicial):
+        this.tipo ← tipo_inicial
+        this.foi_visitada_por_RS ← FALSO
+        this.foi_visitada_por_RBM ← FALSO
+
+    MÉTODO esta_suja() RETORNA booleano:
+        RETORNAR (this.tipo == SUJA)
+
+    MÉTODO eh_obstaculo() RETORNA booleano:
+        RETORNAR (this.tipo == OBSTACULO)
+
+    MÉTODO limpar():
+        SE this.tipo == SUJA ENTÃO:
+            this.tipo ← LIMPA
+        FIM SE
+
+FIM CLASSE

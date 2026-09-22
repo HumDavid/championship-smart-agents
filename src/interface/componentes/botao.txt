@@ -1,0 +1,39 @@
+====================================================================
+ARQUIVO: interface/componentes/botao.py
+RESPONSABILIDADE: Componente visual reutilizável de botão clicável,
+                   usado em toda a interface (menu, play/pause, voltar).
+====================================================================
+
+CLASSE Botao:
+
+    ATRIBUTOS:
+        texto
+        area_retangular       // posição e tamanho do botão na tela
+        cor_base              // cor principal (pode ser personalizada,
+                               //   ex.: COR_MODELO_RS)
+        esta_com_mouse_em_cima // booleano, atualizado a cada evento de mouse
+        funcao_ao_clicar       // função de callback (sem parâmetros)
+
+    MÉTODO construtor(texto, posicao, ao_clicar, cor = COR_BOTAO_NORMAL):
+        this.texto ← texto
+        this.area_retangular ← calcular_retangulo(posicao, texto)
+        this.cor_base ← cor
+        this.esta_com_mouse_em_cima ← FALSO
+        this.funcao_ao_clicar ← ao_clicar
+
+    MÉTODO tratar_evento(evento):
+        SE evento É "movimento do mouse" ENTÃO:
+            this.esta_com_mouse_em_cima ← this.area_retangular.contem_ponto(evento.posicao_mouse)
+
+        SENÃO SE evento É "clique do mouse" ENTÃO:
+            SE this.area_retangular.contem_ponto(evento.posicao_mouse) ENTÃO:
+                CHAMAR this.funcao_ao_clicar()
+            FIM SE
+        FIM SE
+
+    MÉTODO desenhar(janela):
+        cor_desenho ← SE this.esta_com_mouse_em_cima ENTÃO COR_BOTAO_HOVER SENÃO this.cor_base
+        desenhar_retangulo(janela, this.area_retangular, cor_desenho)
+        desenhar_texto_centralizado(janela, this.texto, this.area_retangular, COR_TEXTO_PADRAO)
+
+FIM CLASSE

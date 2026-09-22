@@ -1,0 +1,30 @@
+====================================================================
+ARQUIVO: utils/cores.py
+RESPONSABILIDADE: Definir a paleta de cores usada em toda a interface,
+                   garantindo consistência visual.
+====================================================================
+
+CONSTANTE FUNDO ← cor de fundo geral da aplicação (ex.: cinza muito claro)
+
+// Identidade visual de cada agente (conforme especificação da UI)
+CONSTANTE COR_MODELO_RS ← AZUL        // tudo relacionado ao Agente Reativo Simples
+CONSTANTE COR_MODELO_RBM ← VERMELHO   // tudo relacionado ao Agente Reativo Baseado em Modelo
+
+// Cores do tabuleiro
+CONSTANTE COR_CELULA_LIMPA ← branco
+CONSTANTE COR_CELULA_SUJA ← marrom claro / bege escuro
+CONSTANTE COR_OBSTACULO ← cinza escuro
+CONSTANTE COR_AGENTE ← preto (contorno) + cor do modelo (preenchimento)
+CONSTANTE COR_GRADE ← cinza claro (linhas divisórias do tabuleiro)
+
+// Cores de texto e destaque
+CONSTANTE COR_TEXTO_PADRAO ← preto
+CONSTANTE COR_TEXTO_PONTOS_POSITIVOS ← verde
+CONSTANTE COR_TEXTO_PONTOS_NEGATIVOS ← vermelho escuro
+CONSTANTE COR_SUBLINHADO_PONTOS ← mesma cor do texto de pontos, usada para
+                                    desenhar a linha de sublinhado no log
+
+// Cores de botões
+CONSTANTE COR_BOTAO_NORMAL
+CONSTANTE COR_BOTAO_HOVER      // quando o mouse está sobre o botão
+CONSTANTE COR_BOTAO_PRESSIONADO

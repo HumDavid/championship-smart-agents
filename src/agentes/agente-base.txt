@@ -1,0 +1,40 @@
+====================================================================
+ARQUIVO: agentes/agente_base.py
+RESPONSABILIDADE: Definir a interface comum que todo "programa de
+                   agente" deve implementar, conforme a estrutura
+                   apresentada no capítulo de Agentes Inteligentes
+                   (Russell & Norvig): agente = arquitetura + programa.
+====================================================================
+
+CLASSE ABSTRATA AgenteBase:
+
+    ATRIBUTOS:
+        nome                 // ex.: "Agente Reativo Simples"
+        tipo                 // valor de TipoAgente
+        log_de_acoes         // lista de strings, para exibição no PainelLog
+
+    MÉTODO construtor(nome, tipo):
+        this.nome ← nome
+        this.tipo ← tipo
+        this.log_de_acoes ← lista vazia
+
+    // Método principal: recebe a percepção do ambiente e devolve
+    // a ação escolhida. DEVE ser sobrescrito pelas subclasses.
+    MÉTODO ABSTRATO escolher_acao(percepcao) RETORNA Acao
+
+    // Reinicia qualquer estado interno do agente (usado ao iniciar
+    // uma nova configuração/execução). DEVE ser sobrescrito quando
+    // o agente possuir estado interno (caso do RBM).
+    MÉTODO ABSTRATO reiniciar()
+
+    // Método utilitário comum: registra uma linha de log formatada,
+    // usado por ambos os agentes para alimentar o PainelLog
+    MÉTODO registrar_log(passo, acao, pontos_ganhos):
+        linha ← formatar("Passo {passo}: ação = {acao}", passo, acao)
+        SE pontos_ganhos ≠ 0 ENTÃO:
+            linha ← linha + formatar(" (pontos: {pontos_ganhos})", pontos_ganhos)
+            // a formatação/estilo "sublinhado" é responsabilidade da
+            // camada visual (PainelLog), aqui apenas guardamos o dado
+        this.log_de_acoes.adicionar(linha)
+
+FIM CLASSE

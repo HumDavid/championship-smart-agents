@@ -1,0 +1,47 @@
+====================================================================
+ARQUIVO: simulacao/metricas.py
+RESPONSABILIDADE: Registrar e calcular as métricas exigidas pelo
+                   item 3.3/3.4 do enunciado: pontuação de cada
+                   configuração individual e pontuação média global,
+                   para compor tabelas e gráficos na apresentação
+                   final.
+====================================================================
+
+CLASSE Metricas:
+
+    ATRIBUTOS:
+        pontuacoes_por_tipo_agente   // dicionário: TipoAgente → lista de pontuações
+                                      //   (uma entrada por configuração executada)
+
+    MÉTODO construtor():
+        this.pontuacoes_por_tipo_agente ← dicionário vazio
+        this.pontuacoes_por_tipo_agente[REATIVO_SIMPLES] ← lista vazia
+        this.pontuacoes_por_tipo_agente[REATIVO_BASEADO_EM_MODELO] ← lista vazia
+
+    MÉTODO registrar_pontuacao_final(tipo_agente, pontuacao):
+        this.pontuacoes_por_tipo_agente[tipo_agente].adicionar(pontuacao)
+
+    MÉTODO calcular_media(tipo_agente) RETORNA número:
+        lista ← this.pontuacoes_por_tipo_agente[tipo_agente]
+        SE lista É vazia ENTÃO:
+            RETORNAR 0
+        FIM SE
+        RETORNAR soma(lista) / tamanho(lista)
+
+    MÉTODO calcular_desvio_padrao(tipo_agente) RETORNA número:
+        // útil para a análise crítica pedida na apresentação
+        // (dispersão do desempenho entre configurações diferentes)
+        ...cálculo estatístico padrão de desvio padrão sobre a lista...
+
+    MÉTODO exportar_para_tabela() RETORNA estrutura tabular:
+        // gera uma tabela com colunas:
+        //   [ Configuração | Pontuação RS | Pontuação RBM ]
+        // e uma linha final com as médias globais de cada agente,
+        // pronta para ser usada na apresentação (item 3.4)
+        ...
+
+    MÉTODO reiniciar():
+        this.pontuacoes_por_tipo_agente[REATIVO_SIMPLES] ← lista vazia
+        this.pontuacoes_por_tipo_agente[REATIVO_BASEADO_EM_MODELO] ← lista vazia
+
+FIM CLASSE

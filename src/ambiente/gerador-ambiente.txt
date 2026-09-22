@@ -1,0 +1,57 @@
+====================================================================
+ARQUIVO: ambiente/gerador_ambiente.py
+RESPONSABILIDADE: Gerar configurações iniciais aleatórias (posição de
+                   sujeira, posição de obstáculos, posição inicial do
+                   agente), permitindo múltiplas execuções variando
+                   essas condições, conforme item 3.3 (Metodologia de
+                   Experimentação) do enunciado.
+
+                   IMPORTANTE: a MESMA configuração gerada aqui deve
+                   ser aplicada aos DOIS ambientes (RS e RBM), para
+                   que a comparação de desempenho seja justa.
+====================================================================
+
+CLASSE GeradorAmbiente:
+
+    MÉTODO ESTÁTICO gerar_configuracao(linhas, colunas,
+                                        probabilidade_sujeira,
+                                        probabilidade_obstaculo,
+                                        semente_aleatoria = NULO) RETORNA ConfiguracaoInicial:
+
+        SE semente_aleatoria NÃO É NULO ENTÃO:
+            fixar_semente_do_gerador_aleatorio(semente_aleatoria)
+            // permite reproduzir exatamente a mesma configuração depois,
+            // útil para depuração e para comparar RS x RBM na mesma "rodada"
+
+        mapa_obstaculos ← matriz (linhas x colunas) de booleanos, inicialmente falsos
+        mapa_sujeira ← matriz (linhas x colunas) de booleanos, inicialmente falsos
+
+        PARA CADA (linha, coluna) NA matriz FAÇA:
+            SE numero_aleatorio(0,1) < probabilidade_obstaculo ENTÃO:
+                mapa_obstaculos[linha][coluna] ← VERDADEIRO
+            SENÃO SE numero_aleatorio(0,1) < probabilidade_sujeira ENTÃO:
+                mapa_sujeira[linha][coluna] ← VERDADEIRO
+            FIM SE
+        FIM PARA
+
+        // Escolher posição inicial do agente entre as células que NÃO são obstáculo
+        posicao_inicial_agente ← escolher_aleatoriamente_entre_celulas_livres(mapa_obstaculos)
+
+        // Garantir que a célula inicial do agente nunca comece como obstáculo
+        // (mas pode começar suja ou limpa, isso é permitido)
+
+        configuracao.mapa_sujeira ← mapa_sujeira
+        configuracao.mapa_obstaculos ← mapa_obstaculos
+        configuracao.posicao_inicial_agente ← posicao_inicial_agente
+
+        RETORNAR configuracao
+
+    FIM MÉTODO
+
+FIM CLASSE
+
+
+ESTRUTURA ConfiguracaoInicial:
+    mapa_sujeira
+    mapa_obstaculos
+    posicao_inicial_agente

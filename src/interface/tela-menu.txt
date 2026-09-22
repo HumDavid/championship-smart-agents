@@ -1,0 +1,63 @@
+====================================================================
+ARQUIVO: interface/tela_menu.py
+RESPONSABILIDADE: Tela inicial. Exibe o título do projeto e os 3
+                   botões de navegação:
+                     - "2 modelos"
+                     - "Modelo RS"
+                     - "Modelo RBM"
+====================================================================
+
+CLASSE TelaMenu:
+
+    ATRIBUTOS:
+        gerenciador               // referência ao GerenciadorTelas, para navegação
+        botao_dois_modelos        // instância de Botao
+        botao_modelo_rs           // instância de Botao
+        botao_modelo_rbm          // instância de Botao
+
+    MÉTODO construtor(gerenciador):
+        this.gerenciador ← gerenciador
+
+        this.botao_dois_modelos ← NOVO Botao(texto = "2 modelos",
+                                              posicao = centro superior,
+                                              ao_clicar = FUNÇÃO() { this.ir_para_dois_modelos() })
+
+        this.botao_modelo_rs ← NOVO Botao(texto = "Modelo RS",
+                                           posicao = centro meio,
+                                           cor = COR_MODELO_RS,
+                                           ao_clicar = FUNÇÃO() { this.ir_para_apenas_rs() })
+
+        this.botao_modelo_rbm ← NOVO Botao(texto = "Modelo RBM",
+                                            posicao = centro inferior,
+                                            cor = COR_MODELO_RBM,
+                                            ao_clicar = FUNÇÃO() { this.ir_para_apenas_rbm() })
+
+    MÉTODO ao_entrar():
+        // nada especial a preparar ao entrar no menu
+        RETORNAR
+
+    MÉTODO tratar_evento(evento):
+        this.botao_dois_modelos.tratar_evento(evento)
+        this.botao_modelo_rs.tratar_evento(evento)
+        this.botao_modelo_rbm.tratar_evento(evento)
+
+    MÉTODO atualizar(delta_tempo):
+        // tela estática, nada a atualizar por enquanto
+        RETORNAR
+
+    MÉTODO desenhar(janela):
+        desenhar_texto_titulo(janela, "Avaliação Experimental de Agentes Inteligentes")
+        this.botao_dois_modelos.desenhar(janela)
+        this.botao_modelo_rs.desenhar(janela)
+        this.botao_modelo_rbm.desenhar(janela)
+
+    MÉTODO ir_para_dois_modelos():
+        this.gerenciador.trocar_para(SIMULACAO_DOIS_MODELOS)
+
+    MÉTODO ir_para_apenas_rs():
+        this.gerenciador.trocar_para(SIMULACAO_APENAS_RS)
+
+    MÉTODO ir_para_apenas_rbm():
+        this.gerenciador.trocar_para(SIMULACAO_APENAS_RBM)
+
+FIM CLASSE

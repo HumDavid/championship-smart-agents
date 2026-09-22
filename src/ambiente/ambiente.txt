@@ -1,0 +1,133 @@
+====================================================================
+ARQUIVO: ambiente/ambiente.py
+RESPONSABILIDADE: Implementar o "mundo do aspirador de pó":
+                   - a grade de células,
+                   - a posição do agente,
+                   - a aplicação de ações e as regras de transição,
+                   - o cálculo da pontuação conforme a medida de
+                     desempenho escolhida,
+                   - a geração da percepção LOCAL e PARCIAL entregue
+                     ao agente (o agente NÃO enxerga o tabuleiro
+                     inteiro, apenas sua posição atual e se ela está
+                     suja — conforme exigido pelo enunciado).
+====================================================================
+
+CLASSE Ambiente:
+
+    ATRIBUTOS:
+        grade                    // matriz de objetos Celula
+        linhas, colunas
+        posicao_agente           // tupla (linha, coluna)
+        medida_desempenho        // qual das duas medidas está ativa
+        pontuacao_total
+        passo_atual
+        tempo_vida_maximo
+        historico_de_eventos     // lista de (passo, ação, pontos_ganhos)
+
+    MÉTODO construtor(linhas, colunas, medida_desempenho, tempo_vida_maximo):
+        this.linhas ← linhas
+        this.colunas ← colunas
+        this.medida_desempenho ← medida_desempenho
+        this.tempo_vida_maximo ← tempo_vida_maximo
+        this.grade ← matriz vazia (linhas x colunas)
+        this.pontuacao_total ← 0
+        this.passo_atual ← 0
+        this.posicao_agente ← NULO
+        this.historico_de_eventos ← lista vazia
+
+    // Usado pelo GeradorAmbiente para montar uma configuração inicial
+    MÉTODO definir_configuracao_inicial(mapa_sujeira, mapa_obstaculos, posicao_inicial_agente):
+        PARA CADA (linha, coluna) NA grade FAÇA:
+            SE mapa_obstaculos[linha][coluna] == VERDADEIRO ENTÃO:
+                this.grade[linha][coluna] ← NOVA Celula(OBSTACULO)
+            SENÃO SE mapa_sujeira[linha][coluna] == VERDADEIRO ENTÃO:
+                this.grade[linha][coluna] ← NOVA Celula(SUJA)
+            SENÃO:
+                this.grade[linha][coluna] ← NOVA Celula(LIMPA)
+            FIM SE
+        FIM PARA
+        this.posicao_agente ← posicao_inicial_agente
+        this.pontuacao_total ← 0
+        this.passo_atual ← 0
+        this.historico_de_eventos ← lista vazia
+
+    // ---------------------------------------------------------------
+    // PERCEPÇÃO: o agente só recebe informação LOCAL (parcialmente
+    // observável), conforme item 3.1 do enunciado.
+    // ---------------------------------------------------------------
+    MÉTODO gerar_percepcao() RETORNA Percepcao:
+        celula_atual ← this.grade[posicao_agente.linha][posicao_agente.coluna]
+        percepcao.posicao ← this.posicao_agente
+        percepcao.esta_sujo_aqui ← celula_atual.esta_suja()
+        // sensor de "parede/obstáculo" nas 4 direções adjacentes:
+        percepcao.obstaculo_esquerda ← verificar_obstaculo_ou_limite(esquerda)
+        percepcao.obstaculo_direita  ← verificar_obstaculo_ou_limite(direita)
+        percepcao.obstaculo_cima     ← verificar_obstaculo_ou_limite(cima)
+        percepcao.obstaculo_baixo    ← verificar_obstaculo_ou_limite(baixo)
+        RETORNAR percepcao
+
+    // ---------------------------------------------------------------
+    // APLICAÇÃO DE AÇÃO: atualiza o mundo e calcula a pontuação do passo
+    // ---------------------------------------------------------------
+    MÉTODO executar_acao(acao) RETORNA ResultadoPasso:
+
+        pontos_do_passo ← 0
+        celula_atual ← this.grade[posicao_agente.linha][posicao_agente.coluna]
+
+        SE acao == ASPIRAR ENTÃO:
+            SE celula_atual.esta_suja() ENTÃO:
+                celula_atual.limpar()
+                pontos_do_passo ← pontos_do_passo + 1   // prêmio por quadrado limpo
+
+        SENÃO SE acao É algum tipo de movimento ENTÃO:
+            nova_posicao ← calcular_nova_posicao(this.posicao_agente, acao)
+            SE nova_posicao É válida (dentro da grade E não é obstáculo) ENTÃO:
+                this.posicao_agente ← nova_posicao
+            SENÃO:
+                // agente tenta ir contra parede/obstáculo: permanece no lugar
+                nova_posicao ← this.posicao_agente
+
+            SE this.medida_desempenho == MEDIDA_2_COM_PENALIDADE ENTÃO:
+                pontos_do_passo ← pontos_do_passo - 1   // penalidade por movimento
+
+        SENÃO SE acao == NAO_FAZER_NADA ENTÃO:
+            // nenhuma alteração, nenhuma pontuação
+
+        FIM SE
+
+        this.pontuacao_total ← this.pontuacao_total + pontos_do_passo
+        this.passo_atual ← this.passo_atual + 1
+
+        registrar_no_historico(this.passo_atual, acao, pontos_do_passo)
+
+        resultado.acao_executada ← acao
+        resultado.pontos_ganhos_no_passo ← pontos_do_passo
+        resultado.pontuacao_total_atual ← this.pontuacao_total
+        resultado.simulacao_terminou ← (this.passo_atual >= this.tempo_vida_maximo)
+
+        RETORNAR resultado
+
+    MÉTODO verificar_obstaculo_ou_limite(direcao) RETORNA booleano:
+        posicao_destino ← calcular_posicao_na_direcao(this.posicao_agente, direcao)
+        SE posicao_destino está fora da grade ENTÃO:
+            RETORNAR VERDADEIRO
+        SENÃO:
+            RETORNAR this.grade[posicao_destino].eh_obstaculo()
+
+    MÉTODO obter_estado_visual() RETORNA snapshot somente-leitura da grade
+                                          e da posição do agente
+                                          (usado pelo TabuleiroVisual)
+
+FIM CLASSE
+
+
+ESTRUTURA Percepcao:
+    posicao
+    esta_sujo_aqui
+    obstaculo_esquerda, obstaculo_direita, obstaculo_cima, obstaculo_baixo
+
+ESTRUTURA ResultadoPasso:
+    acao_executada
+    pontos_ganhos_no_passo
+    pontuacao_total_atual
+    simulacao_terminou

@@ -1,0 +1,55 @@
+====================================================================
+ARQUIVO: interface/componentes/tabuleiro_visual.py
+RESPONSABILIDADE: Desenhar a grade do ambiente (mundo do aspirador de
+                   pó) na parte direita da tela, refletindo em tempo
+                   real: células limpas, sujas, obstáculos e a
+                   posição atual do agente.
+====================================================================
+
+CLASSE TabuleiroVisual:
+
+    ATRIBUTOS:
+        area_retangular         // área disponível na tela para desenhar o tabuleiro
+        cor_destaque            // cor do tema do modelo (usada para destacar o agente)
+        estado_visual_atual     // último snapshot recebido do Ambiente
+        tamanho_da_celula       // calculado a partir da área disponível e
+                                 //   do número de linhas/colunas do tabuleiro
+
+    MÉTODO construtor(area, cor_destaque):
+        this.area_retangular ← area
+        this.cor_destaque ← cor_destaque
+        this.estado_visual_atual ← NULO
+        this.tamanho_da_celula ← calcular_tamanho_da_celula(area, config.LINHAS_TABULEIRO, config.COLUNAS_TABULEIRO)
+
+    // Chamado a cada frame pela TelaSimulacao, com o snapshot mais
+    // recente vindo do Ambiente (via ControladorSimulacao)
+    MÉTODO atualizar_estado(novo_estado_visual):
+        this.estado_visual_atual ← novo_estado_visual
+
+    MÉTODO desenhar(janela):
+        SE this.estado_visual_atual == NULO ENTÃO:
+            RETORNAR
+        FIM SE
+
+        PARA CADA (linha, coluna) NA grade do this.estado_visual_atual FAÇA:
+            celula ← this.estado_visual_atual.grade[linha][coluna]
+            posicao_pixel ← calcular_posicao_pixel(linha, coluna, this.area_retangular, this.tamanho_da_celula)
+
+            cor_celula ← ESCOLHER conforme celula.tipo:
+                LIMPA     → COR_CELULA_LIMPA
+                SUJA      → COR_CELULA_SUJA
+                OBSTACULO → COR_OBSTACULO
+
+            desenhar_retangulo(janela, posicao_pixel, this.tamanho_da_celula, cor_celula)
+            desenhar_borda_retangulo(janela, posicao_pixel, this.tamanho_da_celula, COR_GRADE)
+        FIM PARA
+
+        // desenha o agente por cima da célula em que ele está,
+        // usando a cor de destaque do respectivo modelo
+        posicao_agente_pixel ← calcular_posicao_pixel(this.estado_visual_atual.posicao_agente.linha,
+                                                        this.estado_visual_atual.posicao_agente.coluna,
+                                                        this.area_retangular, this.tamanho_da_celula)
+        desenhar_circulo(janela, centro_de(posicao_agente_pixel, this.tamanho_da_celula),
+                          raio = this.tamanho_da_celula * 0.35, cor = this.cor_destaque)
+
+FIM CLASSE

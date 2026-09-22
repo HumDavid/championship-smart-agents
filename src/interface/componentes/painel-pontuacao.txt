@@ -1,0 +1,40 @@
+====================================================================
+ARQUIVO: interface/componentes/painel_pontuacao.py
+RESPONSABILIDADE: Exibir o título do modelo junto com a pontuação
+                   atual ao lado, posicionado acima do painel de log
+                   correspondente, conforme especificação da UI.
+====================================================================
+
+CLASSE PainelPontuacao:
+
+    ATRIBUTOS:
+        titulo             // ex.: "Agente Reativo Simples"
+        cor_tema           // COR_MODELO_RS ou COR_MODELO_RBM
+        area_retangular
+        pontuacao_atual
+
+    MÉTODO construtor(titulo, cor, area):
+        this.titulo ← titulo
+        this.cor_tema ← cor
+        this.area_retangular ← area
+        this.pontuacao_atual ← 0
+
+    MÉTODO atualizar_pontuacao(nova_pontuacao):
+        this.pontuacao_atual ← nova_pontuacao
+
+    MÉTODO desenhar(janela):
+        texto_completo ← this.titulo + "   —   Pontos: " + texto(this.pontuacao_atual)
+
+        // cor do número de pontos pode variar conforme positivo/negativo,
+        // para reforçar visualmente o efeito da medida de desempenho com
+        // penalidade por movimento (Medida 2)
+        cor_pontuacao ← SE this.pontuacao_atual >= 0 ENTÃO COR_TEXTO_PONTOS_POSITIVOS
+                         SENÃO COR_TEXTO_PONTOS_NEGATIVOS
+
+        desenhar_texto(janela, this.titulo, posicao = esquerda de this.area_retangular,
+                        cor = this.cor_tema, fonte = FONTE_TITULO)
+        desenhar_texto(janela, "Pontos: " + texto(this.pontuacao_atual),
+                        posicao = direita de this.area_retangular,
+                        cor = cor_pontuacao, fonte = FONTE_TITULO)
+
+FIM CLASSE

@@ -1,0 +1,34 @@
+====================================================================
+ARQUIVO: interface/componentes/seletor_velocidade.py
+RESPONSABILIDADE: Componente visual para escolher a velocidade da
+                   simulação (ex.: Lento / Normal / Rápido).
+====================================================================
+
+CLASSE SeletorVelocidade:
+
+    ATRIBUTOS:
+        opcoes                 // lista de velocidades (config.VELOCIDADES_DISPONIVEIS)
+        indice_opcao_atual
+        area_retangular
+        funcao_ao_mudar        // callback(nova_velocidade)
+
+    MÉTODO construtor(posicao, ao_mudar):
+        this.opcoes ← config.VELOCIDADES_DISPONIVEIS
+        this.indice_opcao_atual ← indice correspondente a config.VELOCIDADE_PADRAO
+        this.area_retangular ← calcular_retangulo(posicao)
+        this.funcao_ao_mudar ← ao_mudar
+
+    MÉTODO tratar_evento(evento):
+        SE evento É "clique do mouse" E this.area_retangular.contem_ponto(evento.posicao_mouse) ENTÃO:
+            // clique avança circularmente para a próxima opção de velocidade
+            this.indice_opcao_atual ← (this.indice_opcao_atual + 1) MOD tamanho(this.opcoes)
+            nova_velocidade ← this.opcoes[this.indice_opcao_atual].valor
+            CHAMAR this.funcao_ao_mudar(nova_velocidade)
+        FIM SE
+
+    MÉTODO desenhar(janela):
+        rotulo ← this.opcoes[this.indice_opcao_atual].nome  // ex.: "Normal"
+        desenhar_retangulo(janela, this.area_retangular, COR_BOTAO_NORMAL)
+        desenhar_texto_centralizado(janela, "Velocidade: " + rotulo, this.area_retangular, COR_TEXTO_PADRAO)
+
+FIM CLASSE
