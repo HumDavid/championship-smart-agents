@@ -1,0 +1,32 @@
+from enum import Enum
+
+LARGURA_JANELA = 160
+ALTURA_JANELA = 144
+ESCALA_JANELA = 5
+FPS_ALVO = 60
+
+WIN_W, WIN_H = LARGURA_JANELA * ESCALA_JANELA, ALTURA_JANELA * ESCALA_JANELA
+
+LINHAS_TABULEIRO = 6
+COLUNAS_TABULEIRO = 6
+PROBABILIDADE_SUJEIRA_INICIAL = 0.30   # 30% das células nascem sujas
+PROBABILIDADE_OBSTACULO_INICIAL = 0.15 # 15% das células nascem com obstáculo
+
+class MedidaDesempenho(Enum):
+    MEDIDA_1_SEM_PENALIDADE = 1   # +1 por quadrado limpo a cada período
+    MEDIDA_2_COM_PENALIDADE = 2   # +1 por quadrado limpo, -1 por movimento
+
+MEDIDA_DESEMPENHO_PADRAO = MedidaDesempenho(1)
+
+TEMPO_VIDA_MAXIMO = 200
+
+VELOCIDADES_DISPONIVEIS = {
+    "SLOW": 1,
+    "NORMAL": 4,
+    "FAST": 10,
+    "INSTA": 60,
+}
+
+VELOCIDADE_PADRAO = VELOCIDADES_DISPONIVEIS["NORMAL"]
+
+NUMERO_DE_CONFIGURACOES_PARA_MEDIA = 50

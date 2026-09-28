@@ -1,18 +1,14 @@
 import pygame
-import config
-from interface import gerenciador_telas
+from src import config
+from src.interface import gerenciador_telas
 
 class Screem:
     def __init__(self):
         pygame.init()
         pygame.display.set_caption("Projeto 1")
-
-        ## essas duas linhas abaixo vão estar no config.py
-        GAME_W, GAME_H, SCALE = 160, 144, 5
-        self.WIN_W, self.WIN_H = GAME_W * SCALE, GAME_H * SCALE
-
-        self.window = pygame.display.set_mode((self.WIN_W, self.WIN_H))
-        self.screen = pygame.Surface((GAME_W, GAME_H))
+        
+        self.window = pygame.display.set_mode((config.WIN_W, config.WIN_H))
+        self.screen = pygame.Surface((config.LARGURA_JANELA, config.ALTURA_JANELA))
         
         self.clock = pygame.time.Clock()
 
@@ -21,7 +17,7 @@ class Screem:
     def run(self):
         running = True
         while running:
-            dt = self.clock.tick(60) / 20000
+            dt = self.clock.tick(config.FPS_ALVO) / 1000
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -32,9 +28,11 @@ class Screem:
 
             # self.gerenciador.atualizar(dt)
             
-            scaled = pygame.transform.scale(self.screen, (self.WIN_W, self.WIN_H))
+            scaled = pygame.transform.scale(self.screen, (config.WIN_W, config.WIN_H))
             self.window.blit(scaled, (0, 0))
             pygame.display.flip()
+            
+        pygame.quit()
 
 if __name__ == "__main__":
     screem = Screem()
