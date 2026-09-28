@@ -17,7 +17,7 @@ class GerenciadorTelas:
         self.telas[novo_tela_id].ao_entrar()
         self.tela_atual_id = novo_tela_id
 
-    def tracar_evento(self, evento):
+    def tratar_evento(self, evento):
         self.telas[self.tela_atual_id].tratar_evento(evento)
 
     def atualizar(self, delta_time):

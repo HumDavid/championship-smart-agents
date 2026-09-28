@@ -1,8 +1,10 @@
 import pygame
-from src import config
-from src.interface import gerenciador_telas
 
-class Screem:
+from src import config
+from src.interface.gerenciador_telas import GerenciadorTelas
+from src.utils.cores import FUNDO
+
+class Screen:
     def __init__(self):
         pygame.init()
         pygame.display.set_caption("Projeto 1")
@@ -12,7 +14,7 @@ class Screem:
         
         self.clock = pygame.time.Clock()
 
-        # self.gerenciador = GerenciadorTelas(self.screem)
+        self.gerenciador = GerenciadorTelas(self.screen)
 
     def run(self):
         running = True
@@ -23,11 +25,12 @@ class Screem:
                 if event.type == pygame.QUIT:
                     running = False
                 else:
-                    # self.gerenciador.tratar_evento(event)
-                    pass
+                    self.gerenciador.tratar_evento(event)
 
-            # self.gerenciador.atualizar(dt)
-            
+            self.gerenciador.atualizar(dt)
+
+            self.screen.fill(FUNDO)
+            self.gerenciador.desenhar(self.screen)
             scaled = pygame.transform.scale(self.screen, (config.WIN_W, config.WIN_H))
             self.window.blit(scaled, (0, 0))
             pygame.display.flip()
@@ -35,5 +38,5 @@ class Screem:
         pygame.quit()
 
 if __name__ == "__main__":
-    screem = Screem()
-    screem.run()
+    screen = Screen()
+    screen.run()
