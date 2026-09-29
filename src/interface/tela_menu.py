@@ -10,7 +10,7 @@ from src.interface.componentes.fonte import desenhar_texto_centralizado
 COR_MODELO_RS = (70, 120, 200)
 COR_MODELO_RBM = (180, 100, 80)
 
-COR_TEXTO_TITULO = (255, 255, 255)
+COR_TEXTO_TITULO = (0, 0, 0)
 
 class TelaMenu:
     def __init__(self, gerenciador):

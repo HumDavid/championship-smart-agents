@@ -1,7 +1,10 @@
 import pygame
 
 from src import config
-
+from src.interface.componentes.fonte import (
+    desenhar_texto_centralizado,
+    tamanho_texto
+)
 from src.interface.componentes.fonte import desenhar_texto_centralizado
 from src.utils.cores import COR_BOTAO_NORMAL, COR_TEXTO_PADRAO
 
@@ -31,8 +34,20 @@ class SeletorVelocidade:
         )
 
     def calcular_retangulo(self, posicao):
-        largura = 55
-        altura = 12
+        nomes_opcoes = list(self.opcoes.keys())
+
+        textos = [
+            "Velocidade: " + nome.capitalize()
+            for nome in nomes_opcoes
+        ]
+
+        larguras = [
+            tamanho_texto(texto, escala=1)[0]
+            for texto in textos
+        ]
+
+        largura = max(larguras) + 8
+        altura = tamanho_texto(textos[0], escala=1)[1] + 4
 
         return pygame.Rect(
             posicao[0],

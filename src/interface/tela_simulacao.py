@@ -130,14 +130,18 @@ class TelaSimulacao:
                 )
             )
 
+            area_log = pygame.Rect(
+                area_tabuleiro.left,
+                area_tabuleiro.bottom + 3,
+                area_tabuleiro.width,
+                area_esquerda.bottom
+                - (area_tabuleiro.bottom + 3)
+                - 25
+            )
+
             bloco.painel_log = PainelLog(
                 cor=cor,
-                area=pygame.Rect(
-                    area_esquerda.left,
-                    area_esquerda.top + 18,
-                    area_esquerda.width,
-                    area_esquerda.height - 45
-                )
+                area=area_log
             )
 
             bloco.tabuleiro_visual = TabuleiroVisual(
@@ -146,7 +150,7 @@ class TelaSimulacao:
             )
 
             bloco.botao_play_pause = Botao(
-                texto="Play/Pause",
+                texto="Play Or Pause",
                 posicao=(
                     area_esquerda.left,
                     area_esquerda.bottom - 20
@@ -154,9 +158,13 @@ class TelaSimulacao:
                 ao_clicar=self.controlador.alterar_play_pause
             )
 
+            x_velocidade = (
+                bloco.botao_play_pause.area_triangular.right + 4
+            )
+
             bloco.seletor_velocidade = SeletorVelocidade(
                 posicao=(
-                    area_esquerda.left + 55,
+                    x_velocidade,
                     area_esquerda.bottom - 20
                 ),
                 ao_mudar=self.controlador.definir_velocidade
