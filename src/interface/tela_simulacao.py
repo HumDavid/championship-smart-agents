@@ -131,9 +131,9 @@ class TelaSimulacao:
             )
 
             area_log = pygame.Rect(
-                area_tabuleiro.left,
+                area_esquerda.left,
                 area_tabuleiro.bottom + 3,
-                area_tabuleiro.width,
+                area_esquerda.width,
                 area_esquerda.bottom
                 - (area_tabuleiro.bottom + 3)
                 - 25
@@ -202,7 +202,6 @@ class TelaSimulacao:
         )
 
     def calcular_area_tabuleiro(self, indice, quantidade):
-
         area_bloco = self.calcular_area_bloco_esquerdo(
             indice,
             quantidade
@@ -210,10 +209,16 @@ class TelaSimulacao:
 
         margem = 3
 
-        tamanho = min(
-            area_bloco.width - 2 * margem,
-            area_bloco.height - 45
-        )
+        if quantidade == 1:
+            tamanho = min(
+                area_bloco.width - 2 * margem,
+                area_bloco.height - 75
+            )
+        else:
+            tamanho = min(
+                area_bloco.width - 2 * margem,
+                area_bloco.height - 45
+            )
 
         x = area_bloco.centerx - tamanho // 2
         y = area_bloco.top + 20
