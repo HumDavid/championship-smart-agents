@@ -109,7 +109,7 @@ class Ambiente:
             Acao.MOVER_BAIXO
         ):
 
-            nova_posicao = self.calcular_nova_posicao(
+            nova_posicao = self.calcular_posicao_na_direcao(
                 self.posicao_agente,
                 acao
             )
@@ -171,3 +171,44 @@ class Ambiente:
             "grade": self.grade,
             "posicao_agente": self.posicao_agente
         }
+        
+    def calcular_posicao_na_direcao(self, posicao_atual, direcao):
+        linha, coluna = posicao_atual
+
+        if direcao == Acao.MOVER_ESQUERDA:
+            coluna -= 1
+
+        elif direcao == Acao.MOVER_DIREITA:
+            coluna += 1
+
+        elif direcao == Acao.MOVER_CIMA:
+            linha -= 1
+
+        elif direcao == Acao.MOVER_BAIXO:
+            linha += 1
+
+        return (linha, coluna)
+    
+    def posicao_valida(self, posicao):
+        linha, coluna = posicao
+
+        if (
+            linha < 0
+            or linha >= self.linhas
+            or coluna < 0
+            or coluna >= self.colunas
+        ):
+            return False
+
+        return not self.grade[linha][coluna].eh_obstaculo()
+    
+    def registrar_no_historico(self, passo, acao, pontos):
+        evento = {
+            "passo": passo,
+            "acao": acao,
+            "pontos": pontos,
+            "pontuacao_total": self.pontuacao_total,
+            "posicao_agente": self.posicao_agente
+        }
+
+        self.historico_de_eventos.append(evento)

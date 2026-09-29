@@ -151,7 +151,7 @@ class TelaSimulacao:
                     area_esquerda.left,
                     area_esquerda.bottom - 20
                 ),
-                ao_clicar=self.controlador.alternar_play_pause
+                ao_clicar=self.controlador.alterar_play_pause
             )
 
             bloco.seletor_velocidade = SeletorVelocidade(
@@ -168,15 +168,23 @@ class TelaSimulacao:
 
     def calcular_area_bloco_esquerdo(self, indice, quantidade):
 
+        margem = 4
+        espacamento = 4
+
+        largura_disponivel = config.LARGURA_JANELA - (2 * margem)
+
         if quantidade == 1:
-            x = 4
-            largura = 70
+            largura = largura_disponivel
+            x = margem
         else:
-            largura = 34
-            x = 4 + indice * largura
+            largura = (
+                largura_disponivel - espacamento
+            ) // 2
+
+            x = margem + indice * (largura + espacamento)
 
         y = 25
-        altura = config.ALTURA_JANELA - y - 4
+        altura = config.ALTURA_JANELA - y - margem
 
         return pygame.Rect(
             x,
@@ -187,27 +195,26 @@ class TelaSimulacao:
 
     def calcular_area_tabuleiro(self, indice, quantidade):
 
-        if quantidade == 1:
-            x = 88
-            y = 45
-            largura = 68
-            altura = 68
-        else:
-            largura = 32
-            altura = 32
+        area_bloco = self.calcular_area_bloco_esquerdo(
+            indice,
+            quantidade
+        )
 
-            if indice == 0:
-                x = 88
-            else:
-                x = 124
+        margem = 3
 
-            y = 55
+        tamanho = min(
+            area_bloco.width - 2 * margem,
+            area_bloco.height - 45
+        )
+
+        x = area_bloco.centerx - tamanho // 2
+        y = area_bloco.top + 20
 
         return pygame.Rect(
             x,
             y,
-            largura,
-            altura
+            tamanho,
+            tamanho
         )
 
     def tratar_evento(self, evento):

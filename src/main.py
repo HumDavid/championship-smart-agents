@@ -25,9 +25,19 @@ class Screen:
                 if event.type == pygame.QUIT:
                     running = False
                 else:
+                    if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+
+                        escala_x = config.LARGURA_JANELA / config.WIN_W
+                        escala_y = config.ALTURA_JANELA / config.WIN_H
+
+                        posicao_x = int(event.pos[0] * escala_x)
+                        posicao_y = int(event.pos[1] * escala_y)
+
+                        event.pos = (posicao_x, posicao_y)
+
                     self.gerenciador.tratar_evento(event)
 
-            self.gerenciador.atualizar(dt)
+                self.gerenciador.atualizar(dt)
 
             self.screen.fill(FUNDO)
             self.gerenciador.desenhar(self.screen)

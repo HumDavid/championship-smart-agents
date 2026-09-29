@@ -2,7 +2,7 @@ import pygame
 
 from src import config
 
-from src.interface.tela_id import TelaID
+from src.utils.constantes import TelaID
 
 from src.interface.componentes.botao import Botao
 from src.interface.componentes.fonte import desenhar_texto_centralizado

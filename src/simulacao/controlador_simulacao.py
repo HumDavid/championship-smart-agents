@@ -75,4 +75,4 @@ class ControladorSimulacao:
     
     def obter_log(self, indice_agente):
         ambiente, agente = self.agentes_ativos[indice_agente]
-        return ambiente.log_de_acoes
+        return ambiente.historico_de_eventos

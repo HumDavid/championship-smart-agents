@@ -1,10 +1,12 @@
+import random
+
 from src.agentes.agente_base import AgenteBase
 from src.utils.constantes import Acao, TipoAgente, TipoCelula
 
 class AgenteReativoBaseadoEmModelo(AgenteBase):
     def __init__(self):
         super().__init__("Agente Reativo Baseado em Modelo", TipoAgente.REATIVO_BASEADO_EM_MODELO)
-        self.reiniciar
+        self.reiniciar()
 
     def reiniciar(self):
         self.mapa_conhecido = {}
@@ -76,5 +78,25 @@ class AgenteReativoBaseadoEmModelo(AgenteBase):
             ])
 
         self.ultima_direcao_de_exploracao = direcao_escolhida
-        acao_escolhida = (self.converter_direcao_em_acao_movimento(direcao_escolhida))
+        acao_escolhida = direcao_escolhida
         return acao_escolhida
+    
+    def calcular_posicao_na_direcao(self, posicao_base, direcao):
+        linha, coluna = posicao_base
+
+        if direcao == Acao.MOVER_ESQUERDA:
+            coluna -= 1
+
+        elif direcao == Acao.MOVER_DIREITA:
+            coluna += 1
+
+        elif direcao == Acao.MOVER_CIMA:
+            linha -= 1
+
+        elif direcao == Acao.MOVER_BAIXO:
+            linha += 1
+
+        return (linha, coluna)
+    
+    def escolher_aleatoriamente(self, opcoes):
+        return random.choice(opcoes)

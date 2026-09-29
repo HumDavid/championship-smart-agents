@@ -5,19 +5,27 @@ from src import config
 from src.interface.componentes.fonte import desenhar_texto_centralizado
 from src.utils.cores import COR_BOTAO_NORMAL, COR_TEXTO_PADRAO
 
+
 class SeletorVelocidade:
     def __init__(self, posicao, ao_mudar):
         self.opcoes = config.VELOCIDADES_DISPONIVEIS
-        nomes_opcoes = list[self.opcoes.keys()]
+
+        nomes_opcoes = list(self.opcoes.keys())
+
         velocidade_padrao = config.VELOCIDADE_PADRAO
-        self.indice_opcao_atual = nomes_opcoes.index(self._encontrar_nome_da_velocidade(velocidade_padrao))
+
+        self.indice_opcao_atual = nomes_opcoes.index(
+            self._encontrar_nome_da_velocidade(velocidade_padrao)
+        )
+
         self.area_retangular = self.calcular_retangulo(posicao)
         self.funcao_ao_mudar = ao_mudar
 
     def _encontrar_nome_da_velocidade(self, velocidade):
-        for nome, valor in self.opcoes.item():
+        for nome, valor in self.opcoes.items():
             if valor == velocidade:
                 return nome
+
         raise ValueError(
             f"Velocidade {velocidade} não encontrada."
         )
@@ -35,16 +43,25 @@ class SeletorVelocidade:
 
     def tratar_evento(self, evento):
         if evento.type == pygame.MOUSEBUTTONDOWN:
-            if self.area_retangular.collidepoint(evento.pos()):
-                nomes_opcoes = list(self.opcoes.key())
-                self.indice_opcao_atual = (self.indice_opcao_atual + 1) % len(nomes_opcoes)
+            if self.area_retangular.collidepoint(evento.pos):
+
+                nomes_opcoes = list(self.opcoes.keys())
+
+                self.indice_opcao_atual = (
+                    self.indice_opcao_atual + 1
+                ) % len(nomes_opcoes)
+
                 nome_opcao = nomes_opcoes[self.indice_opcao_atual]
+
                 nova_velocidade = self.opcoes[nome_opcao]
+
                 self.funcao_ao_mudar(nova_velocidade)
 
     def desenhar(self, janela):
         nomes_opcoes = list(self.opcoes.keys())
+
         nome_opcao = nomes_opcoes[self.indice_opcao_atual]
+
         rotulo = nome_opcao.capitalize()
 
         pygame.draw.rect(

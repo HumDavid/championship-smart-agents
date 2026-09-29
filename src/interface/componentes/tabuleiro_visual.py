@@ -1,7 +1,7 @@
 import pygame
 
 from src import config
-
+from src.utils.constantes import TipoCelula
 from src.utils.cores import COR_CELULA_LIMPA, COR_CELULA_SUJA, COR_OBSTACULO, COR_GRADE
 
 class TabuleiroVisual:
@@ -40,7 +40,7 @@ class TabuleiroVisual:
         if self.estado_visual_atual is None:
             return
 
-        grade = self.estado_visual_atual.grade
+        grade = self.estado_visual_atual["grade"]
         for linha in range(config.LINHAS_TABULEIRO):
             for coluna in range(config.COLUNAS_TABULEIRO):
                 celula = grade[linha][coluna]
@@ -54,18 +54,22 @@ class TabuleiroVisual:
 
     def obter_cor_celula(self, celula):
         tipo = celula.tipo
-        if tipo == "LIMPA":
+
+        if tipo == TipoCelula.LIMPA:
             return COR_CELULA_LIMPA
-        if tipo == "SUJA":
+
+        if tipo == TipoCelula.SUJA:
             return COR_CELULA_SUJA
-        if tipo == "OBSTACULO":
+
+        if tipo == TipoCelula.OBSTACULO:
             return COR_OBSTACULO
 
-    def desenhar_agente(self, janela):
-        posicao_agente = self.estado_visual_atual.posicao_agente
+        raise ValueError(f"Tipo de célula desconhecido: {tipo}")
 
-        linha = posicao_agente.linha
-        coluna = posicao_agente.coluna
+    def desenhar_agente(self, janela):
+        posicao_agente = self.estado_visual_atual["posicao_agente"]
+
+        linha, coluna = posicao_agente
 
         retangulo_celula = self.calcular_posicao_pixel(linha, coluna)
         centro = retangulo_celula.center
